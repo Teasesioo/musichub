@@ -1,0 +1,25 @@
+pluginManagement {
+    def targetMc = providers.gradleProperty('mcVersion').getOrElse('1.21.11')
+    def vFile = new File(rootDir, "gradle/versions/${targetMc}.properties")
+    if (!vFile.exists()) {
+        throw new GradleException("Unsupported mcVersion '${targetMc}'. Check gradle/versions/*.properties")
+    }
+    def vProps = new Properties()
+    vFile.withInputStream { vProps.load(it) }
+    def loomVer = vProps.getProperty('loom_version')
+
+    repositories {
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    plugins {
+        id 'net.fabricmc.fabric-loom-remap' version loomVer
+        id 'fabric-loom' version loomVer
+    }
+}
+
+rootProject.name = 'musichud'
